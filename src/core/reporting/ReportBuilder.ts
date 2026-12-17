@@ -41,6 +41,7 @@ export function buildInventoryReportPackage(
   > = {
     MOENV_AR5: { total: 0, scope1: 0, scope2: 0, byGas: {}, byType: {} },
     IPCC_AR6_2021: { total: 0, scope1: 0, scope2: 0, byGas: {}, byType: {} },
+    IPCC_AR6_WGIII_T9: { total: 0, scope1: 0, scope2: 0, byGas: {}, byType: {} },
     IPCC_AR6_ERRATA_2025: { total: 0, scope1: 0, scope2: 0, byGas: {}, byType: {} },
   };
 
@@ -170,6 +171,7 @@ export function buildInventoryReportPackage(
         raw_gas_tonnes: raw,
         MOENV_AR5: tracks.MOENV_AR5.by_gas_co2e[gas] ?? 0,
         IPCC_AR6_2021: tracks.IPCC_AR6_2021.by_gas_co2e[gas] ?? 0,
+        IPCC_AR6_WGIII_T9: tracks.IPCC_AR6_WGIII_T9.by_gas_co2e[gas] ?? 0,
         IPCC_AR6_ERRATA_2025: tracks.IPCC_AR6_ERRATA_2025.by_gas_co2e[gas] ?? 0,
       })),
       table11_lab_tests: labTests,

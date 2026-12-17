@@ -258,8 +258,7 @@ function calculateActivityItem(
       activity_qty: activity.activity_qty,
       activity_unit: activity.activity_unit === '度' ? '度' : '千度',
       alloc_ratio: activity.alloc_ratio,
-      grid_ef_kg_per_kwh: 0.474,
-      ef_citation_id: 'CIT-EF-MOENV-113',
+      electricity_category_id: activity.electricity_category_id,
     });
   }
   if (source.emission_type === 'fugitive' && source.equipment_code === '9795') {
@@ -511,15 +510,58 @@ export function createAppServer(options?: {
         return;
       }
 
-      // 6. 讀取盤查資料與代碼搜尋（所有已登入角色）
+      if (method === 'GET' && urlPath === '/api/authority/manifest') {
+        sendJson(res, 200, {
+          manifest: defaultMoenvDataStore.vendor.syncManifest,
+          electricity_114: defaultMoenvDataStore.vendor.electricity114,
+          lhv_114: defaultMoenvDataStore.vendor.lhv114,
+        });
+        return;
+      }
+
+      if (method === 'GET' && urlPath === '/api/authority/refrigerants') {
+        const items = defaultMoenvDataStore.vendor.gwpList
+          .filter((g) => g.entity_type === 'blend' || g.entity_type === 'substance')
+          .map((g) => ({
+            id: g.id,
+            entity_type: g.entity_type,
+            name_zh: g.name_zh,
+            name_en: g.name_en,
+            moenv_code: g.moenv_code,
+            aliases: g.aliases,
+            moenv_113: typeof g.moenv_113?.value === 'number' ? g.moenv_113.value : null,
+          }));
+        const aliases = defaultMoenvDataStore.vendor.aliases.filter(
+          (a) => a.category.includes('冷媒') || a.category.includes('化學式')
+        );
+        sendJson(res, 200, { count: items.length, items, aliases });
+        return;
+      }
+
+      // 6. 讀取盤查資料與代碼搜尋（所有已登入角色；支援 Cl 白話別名）
       if (method === 'GET' && urlPath === '/api/codebook/search') {
         const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
-        const q = (parsedUrl.searchParams.get('q') ?? '').trim().toLowerCase();
+        const rawQ = (parsedUrl.searchParams.get('q') ?? '').trim();
+        const q = rawQ.toLowerCase();
+        const aliasEquip = new Set(defaultMoenvDataStore.vendor.searchAliasCodes(rawQ, 'app7'));
+        const aliasMat = new Set(defaultMoenvDataStore.vendor.searchAliasCodes(rawQ, 'app8'));
         const equipMatches = defaultMoenvDataStore.codebook.table7_equipment_codes
-          .filter((e) => !q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
+          .filter(
+            (e) =>
+              !q ||
+              aliasEquip.has(e.code.toUpperCase()) ||
+              e.code.toLowerCase().includes(q) ||
+              e.name.toLowerCase().includes(q)
+          )
           .slice(0, 20);
         const matMatches = defaultMoenvDataStore.codebook.table8_material_codes
-          .filter((m) => !q || m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q))
+          .filter(
+            (m) =>
+              !q ||
+              aliasMat.has(m.code.toUpperCase()) ||
+              m.code.toLowerCase().includes(q) ||
+              m.name.toLowerCase().includes(q)
+          )
           .slice(0, 20);
         sendJson(res, 200, {
           citation_id: 'CIT-CODE-V2',

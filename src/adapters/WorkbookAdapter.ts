@@ -119,7 +119,7 @@ export function buildReportSheets(pkg: InventoryReportPackage): SheetMatrix[] {
     sheets.push({
       name: '表五_排放量明細',
       rows: [
-        ['排放源ID', '原燃物料代碼', '氣體', '原始公噸數(4位)', '是否生質CO2', 'AR5_CO2e', 'AR6_2021_CO2e', 'AR6_Errata_CO2e'],
+        ['排放源ID', '原燃物料代碼', '氣體', '原始公噸數(4位)', '是否生質CO2', 'AR5_CO2e', 'AR6_2021_CO2e', 'AR6_WGIII_T9_CO2e', 'AR6_Errata_CO2e'],
         ...m.table5_calculation_details.flatMap((item) =>
           item.calculation.gas_details.map((g) => [
             item.source.source_id,
@@ -129,6 +129,7 @@ export function buildReportSheets(pkg: InventoryReportPackage): SheetMatrix[] {
             g.is_biogenic_co2,
             g.projections.MOENV_AR5.co2e_tonnes,
             g.projections.IPCC_AR6_2021.co2e_tonnes,
+            g.projections.IPCC_AR6_WGIII_T9.co2e_tonnes,
             g.projections.IPCC_AR6_ERRATA_2025.co2e_tonnes,
           ])
         ),
@@ -180,12 +181,13 @@ export function buildReportSheets(pkg: InventoryReportPackage): SheetMatrix[] {
     sheets.push({
       name: '表十_GWP對照',
       rows: [
-        ['氣體', '原始公噸數', 'MOENV_AR5', 'IPCC_AR6_2021', 'IPCC_AR6_ERRATA_2025'],
+        ['氣體', '原始公噸數', 'MOENV_AR5', 'IPCC_AR6_2021', 'IPCC_AR6_WGIII_T9', 'IPCC_AR6_ERRATA_2025'],
         ...m.table10_gwp_comparison.map((row) => [
           row.gas_code,
           row.raw_gas_tonnes,
           row.MOENV_AR5,
           row.IPCC_AR6_2021,
+          row.IPCC_AR6_WGIII_T9,
           row.IPCC_AR6_ERRATA_2025,
         ]),
       ],
@@ -275,7 +277,7 @@ export function buildReportSheets(pkg: InventoryReportPackage): SheetMatrix[] {
     sheets.push({
       name: '表5_計算明細',
       rows: [
-        ['排放源ID', '原燃物料代碼', '氣體', '原始公噸數(4位)', 'AR5_CO2e', 'AR6_2021_CO2e', 'AR6_Errata_CO2e'],
+        ['排放源ID', '原燃物料代碼', '氣體', '原始公噸數(4位)', 'AR5_CO2e', 'AR6_2021_CO2e', 'AR6_WGIII_T9_CO2e', 'AR6_Errata_CO2e'],
         ...s.table5_calculation_details.flatMap((item) =>
           item.calculation.gas_details.map((g) => [
             item.source.source_id,
@@ -284,6 +286,7 @@ export function buildReportSheets(pkg: InventoryReportPackage): SheetMatrix[] {
             g.raw_gas_tonnes,
             g.projections.MOENV_AR5.co2e_tonnes,
             g.projections.IPCC_AR6_2021.co2e_tonnes,
+            g.projections.IPCC_AR6_WGIII_T9.co2e_tonnes,
             g.projections.IPCC_AR6_ERRATA_2025.co2e_tonnes,
           ])
         ),

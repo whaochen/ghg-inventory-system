@@ -43,6 +43,7 @@ export interface ManufacturingTableMapping {
     raw_gas_tonnes: number;
     MOENV_AR5: number;
     IPCC_AR6_2021: number;
+    IPCC_AR6_WGIII_T9: number;
     IPCC_AR6_ERRATA_2025: number;
   }>;
   table11_lab_tests: LabTestRecord[];

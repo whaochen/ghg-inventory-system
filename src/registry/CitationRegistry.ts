@@ -1,4 +1,5 @@
 import seedCitations from './citations.json' with { type: 'json' };
+import { buildVendorSourceCitations } from './VendorAuthorityStore.js';
 import type { CitedEntry, SourceCitation } from './types.js';
 
 export class MissingCitationError extends Error {
@@ -22,7 +23,12 @@ export class UnknownCitationError extends Error {
 export class CitationRegistry {
   private readonly citations: Map<string, SourceCitation> = new Map();
 
-  constructor(initialCitations: SourceCitation[] = seedCitations as SourceCitation[]) {
+  constructor(
+    initialCitations: SourceCitation[] = [
+      ...(seedCitations as SourceCitation[]),
+      ...buildVendorSourceCitations(),
+    ]
+  ) {
     for (const citation of initialCitations) {
       this.register(citation);
     }

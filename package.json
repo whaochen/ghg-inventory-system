@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ingest:moenv": "python tools/ingest_moenv_ods.py"
+    "ingest:moenv": "python tools/ingest_moenv_ods.py",
+    "sync:authority": "python tools/sync_authority_data.py"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

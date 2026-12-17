@@ -3,6 +3,7 @@ import efMoenv113 from './data/ef_moenv_113.json' with { type: 'json' };
 import ncv114 from './data/ncv_114.json' with { type: 'json' };
 import svc3Refs from './data/svc3_reference_tables.json' with { type: 'json' };
 import { CitationRegistry, defaultCitationRegistry } from './CitationRegistry.js';
+import { defaultVendorAuthorityStore } from './VendorAuthorityStore.js';
 import type { CitedEntry } from './types.js';
 
 export interface CodebookEntry extends CitedEntry {
@@ -64,6 +65,7 @@ export class MoenvDataStore {
   readonly ef113 = efMoenv113;
   readonly ncv114 = ncv114;
   readonly svc3 = svc3Refs;
+  readonly vendor = defaultVendorAuthorityStore;
 
   private readonly processMap = new Map<string, ProcessEntry>();
   private readonly equipmentMap = new Map<string, EquipmentEntry>();

@@ -87,7 +87,7 @@
     .scenario-btn .icon { font-size: 1.3rem; display: block; margin-bottom: 0.2rem; }
     .scenario-btn .title { font-size: 0.86rem; font-weight: 700; display: block; }
     .scenario-btn .sub { font-size: 0.7rem; color: var(--muted); display: block; }
-    .track-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
     .track-box {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -240,13 +240,37 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
               <div>
-                <label id="fuelQuestionLabel">燃料 / 冷媒 / 物質選項</label>
+                <label id="fuelQuestionLabel">常用推薦快速帶入（選填）</label>
                 <select id="materialCode" onchange="onMaterialChange()"></select>
               </div>
               <div>
                 <label>手邊單據上的單位</label>
                 <select id="actUnit" onchange="onUnitChange()"></select>
               </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.25rem; padding: 0.6rem; background: #0b1120; border: 1px dashed var(--border); border-radius: 8px;">
+              <div>
+                <label style="color: var(--info);">① 設備編碼（附表七 · 可自由改）</label>
+                <input id="equipmentCodeInput" list="equipRecommendOptions" placeholder="例：4091、4092、0298" style="margin-bottom: 0.2rem;" />
+                <div id="equipResolveHint" style="font-size: 0.74rem; color: var(--muted);">預設帶入推薦設備，不硬性鎖死</div>
+              </div>
+              <div>
+                <label style="color: var(--info);">② 原燃物料／冷媒編碼（附表八 · 可搜別名）</label>
+                <input id="materialCodeInput" placeholder="例：GG1839、R32、R410a、R407c" oninput="updateMaterialResolveHint()" style="margin-bottom: 0.2rem;" />
+                <div id="materialResolveHint" style="font-size: 0.74rem; color: var(--muted);">可直接輸入代碼或俗名（如 R32、R410a）</div>
+              </div>
+            </div>
+            <datalist id="equipRecommendOptions"></datalist>
+            <datalist id="refrigerantOptions"></datalist>
+
+            <div id="elecCategoryWrap" class="hidden" style="margin-top: 0.5rem;">
+              <label>114 年度電力排碳係數種類（同步自 S 硫權威底座）</label>
+              <select id="electricityCategory">
+                <option value="elec114-industry">產業電力排碳係數（0.466 kg CO₂e/度，預設）</option>
+                <option value="elec114-overall">整體平均電力排碳係數（0.467 kg CO₂e/度）</option>
+                <option value="elec114-residential">民生住宅電力排碳係數（0.471 kg CO₂e/度）</option>
+              </select>
             </div>
 
             <div id="calcHelperBox" class="helper-box hidden">
@@ -305,9 +329,9 @@
           <div id="selfCheckOut" class="hidden" style="margin-top: 0.75rem;"></div>
         </section>
 
-        <!-- 審核者：計算、三軌 GWP、鎖版、匯出 (reviewer / admin) -->
+        <!-- 審核者：計算、四軌 GWP、鎖版、匯出 (reviewer / admin) -->
         <section id="reviewerSection" class="card hidden">
-          <h3 style="margin-top: 0;">顧問／審核者工作台：三軌 GWP 計算與官方清冊匯出</h3>
+          <h3 style="margin-top: 0;">顧問／審核者工作台：四軌 GWP 計算與官方清冊匯出</h3>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
             <button onclick="runCalculate()">執行確定性計算</button>
             <button class="warn" onclick="runLockSnapshot()">鎖版並產出 AuditSnapshot</button>
@@ -325,7 +349,12 @@
               <div class="track-box">
                 <div style="font-size: 0.78rem; color: var(--muted);">IPCC_AR6_2021</div>
                 <div class="val" id="valAr6">0.000</div>
-                <div style="font-size: 0.75rem; color: var(--muted);">tCO₂e (金管會/GHG)</div>
+                <div style="font-size: 0.75rem; color: var(--muted);">tCO₂e (WGI)</div>
+              </div>
+              <div class="track-box">
+                <div style="font-size: 0.78rem; color: var(--muted);">IPCC_AR6_WGIII_T9</div>
+                <div class="val" id="valWg3">0.000</div>
+                <div style="font-size: 0.75rem; color: var(--muted);">tCO₂e (WGIII Table 9)</div>
               </div>
               <div class="track-box">
                 <div style="font-size: 0.78rem; color: var(--muted);">IPCC_AR6_ERRATA_2025</div>
@@ -438,14 +467,15 @@
       cooling: {
         icon: '❄️', title: '空調 / 冰水機 / 冷凍櫃', sub: '代碼 4091 / 4092 / 4096 / B205',
         defaultLabel: '建築空調 / 冰水機', question: '設備型式 × 冷媒型號？',
-        learnHtml: '<strong>官方設備代碼嚴格區分：</strong><br/>• <code>4091</code> 住宅及商業建築空調<br/>• <code>4092</code> 冰水機<br/>• <code>4096</code> 獨立商用冷凍冷藏裝備<br/>• <code>B205</code> 車輛空調冷媒<br/>系統已支援 <strong>R-410A (GG1814)</strong>、<strong>HFC-134a (GG1835)</strong> 與自動排除 HCFC-22 的 R-402A/B！',
+        learnHtml: '<strong>官方設備代碼嚴格區分：</strong><br/>• <code>4091</code> 住宅及商業建築空調<br/>• <code>4092</code> 冰水機<br/>• <code>4096</code> 獨立商用冷凍冷藏裝備<br/>• <code>B205</code> 車輛空調冷媒<br/>系統已同步 F 氟權威底座，支援 <strong>55 種混合冷媒與 316 種單一物質</strong>（含 <strong>R-32 (GG1839)</strong>、<strong>R-410A (GG1814)</strong>、<strong>HFC-134a (GG1835)</strong> 與自動排除 HCFC-22 的 R-402A/B）！',
         defaultQty: 10, defaultEvidence: '設備銘牌照片.jpg',
         options: [
-          { code: 'GG1835', text: '4092 冰水機 — GG1835 (HFC-134a)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4092', biomass: false },
-          { code: 'GG1814', text: '4091 建築空調 — GG1814 (R-410A)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4091', biomass: false },
-          { code: 'GG1843', text: '4096 商用冷凍冷藏 — GG1843 (R-402A)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4096', biomass: false },
-          { code: 'GG1844', text: '4091 建築空調 — GG1844 (R-402B)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4091', biomass: false },
-          { code: 'GG1835', text: 'B205 車輛空調冷媒 — GG1835 (HFC-134a)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: 'B205', biomass: false },
+          { code: 'GG1839', text: '推薦：4091 空調 — GG1839 (R-32)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4091', biomass: false },
+          { code: 'GG1814', text: '推薦：4091 空調 — GG1814 (R-410A)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4091', biomass: false },
+          { code: 'GG1835', text: '推薦：4092 冰水機 — GG1835 (HFC-134a)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4092', biomass: false },
+          { code: 'GG1816', text: '推薦：4092 冰水機 — GG1816 (R-407C)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4092', biomass: false },
+          { code: 'GG1843', text: '推薦：4096 商用冷凍 — GG1843 (R-402A)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: '4096', biomass: false },
+          { code: 'GG1835', text: '推薦：B205 車輛空調 — GG1835 (HFC-134a)', units: ['公斤/年'], scope: 'scope_1', emission_type: 'fugitive', equip: 'B205', biomass: false },
         ],
       },
       fire_extinguisher: {
@@ -491,7 +521,7 @@
       electricity: {
         icon: '🔌', title: '台電外購電力', sub: '代碼 B301 / GG3500',
         defaultLabel: '外購台電電力', question: '電力來源',
-        learnHtml: '<strong>官方對應：設備 <code>B301 使用外購電力設備</code> + <code>GG3500 外購台電電力</code></strong><br/>直接照抄電費單上的總用電「度數 (度)」，系統自動換算為公噸 CO₂e（113/114 年係數 0.474 kg CO₂/度）。',
+        learnHtml: '<strong>官方對應：設備 <code>B301 使用外購電力設備</code> + <code>GG3500 外購台電電力</code></strong><br/>直接照抄電費單上的總用電「度數 (度)」，系統自動換算為公噸 CO₂e（預設 114 年度產業電力排碳係數 0.466 kg CO₂e/度，同步自 S 硫權威底座；另收錄整體平均 0.467 與民生住宅 0.471）。',
         defaultQty: 120000, defaultEvidence: '台電電費單.pdf',
         options: [
           { code: 'GG3500', text: 'GG3500 外購台電電力', units: ['度', '千度'], scope: 'scope_2', emission_type: 'purchased_electricity', equip: 'B301', biomass: false },
@@ -580,6 +610,43 @@
 
       const unitSel = document.getElementById('actUnit');
       unitSel.innerHTML = opt.units.map(u => `<option value="${u}">${u}</option>`).join('');
+
+      // 帶入獨立的設備碼與原燃物料碼欄位（不硬性鎖死，使用者可自由修改）
+      const eqInp = document.getElementById('equipmentCodeInput');
+      const matInp = document.getElementById('materialCodeInput');
+      if (eqInp) eqInp.value = opt.equip || '';
+      if (matInp) {
+        matInp.value = opt.code || '';
+        if (currentScenarioKey === 'cooling') {
+          matInp.setAttribute('list', 'refrigerantOptions');
+          matInp.placeholder = '輸入冷媒俗名或代碼（371 種＋別名）';
+        } else {
+          matInp.removeAttribute('list');
+          matInp.placeholder = '例：170001、050002、GG3500';
+        }
+      }
+      // 更新本情境推薦設備 datalist
+      const eqList = document.getElementById('equipRecommendOptions');
+      if (eqList) {
+        const seen = new Set();
+        const opts = [];
+        for (const o of sc.options) {
+          if (o.equip && !seen.has(o.equip)) {
+            seen.add(o.equip);
+            opts.push(`<option value="${o.equip}" label="${o.text}"></option>`);
+          }
+        }
+        if (currentScenarioKey === 'cooling') {
+          [['4091','住宅及商業建築空調'],['4092','冰水機'],['4096','獨立商用冷凍冷藏裝備'],['B205','車輛空調冷媒']].forEach(([c,n]) => {
+            if (!seen.has(c)) opts.push(`<option value="${c}" label="${c} ${n}"></option>`);
+          });
+        }
+        eqList.innerHTML = opts.join('');
+      }
+      const elecWrap = document.getElementById('elecCategoryWrap');
+      if (elecWrap) elecWrap.classList.toggle('hidden', currentScenarioKey !== 'electricity');
+
+      updateMaterialResolveHint();
       onUnitChange();
     }
 
@@ -715,6 +782,7 @@
         document.getElementById('adminSection').classList.toggle('hidden', !currentUser.permissions.includes('manage_users'));
 
         loadLocalWorkspace();
+        loadAuthorityCatalog();
         selectIndustry('university', document.querySelectorAll('.ind-btn')[2]);
       } catch (e) {
         document.getElementById('loginError').textContent = e.message;
@@ -814,11 +882,21 @@
       const evFile = document.getElementById('actEvidence').value.trim();
       const evHash = document.getElementById('actEvidenceHash').value.trim();
 
+      const customEquip = (document.getElementById('equipmentCodeInput')?.value || '').trim();
+      const customMat = (document.getElementById('materialCodeInput')?.value || '').trim();
+      const finalEquip = customEquip || opt.equip;
+      const finalMat = customMat || opt.code;
+      if (!finalMat || finalMat === 'ELECTRIC_SKIP') return;
+
+      const elecCat = currentScenarioKey === 'electricity'
+        ? (document.getElementById('electricityCategory')?.value || 'elec114-industry')
+        : undefined;
+
       currentWorkspace.sources.push({
         source_id: sourceId, site_id: 'D00001',
         owner_label: document.getElementById('ownerLabel').value,
         process_no: 'G01', equipment_no: 'G' + uid, process_code: '000000',
-        equipment_code: opt.equip, material_code: opt.code,
+        equipment_code: finalEquip, material_code: finalMat,
         scope: opt.scope, emission_type: opt.emission_type,
         is_biomass: Boolean(opt.biomass), is_chp: false, ch4_origin: opt.ch4_origin,
         codebook_citation_id: 'CIT-CODE-V2',
@@ -829,6 +907,7 @@
         activity_unit: document.getElementById('actUnit').value,
         alloc_ratio: 1.0, data_source_desc: '白話情境引導填報', data_source_tier: 'periodic_measure',
         evidence_files: evFile ? [{ filename: evFile, ...(evHash ? { sha256: evHash } : {}) }] : [],
+        ...(elecCat ? { electricity_category_id: elecCat } : {}),
       });
       document.getElementById('actEvidenceHash').value = '';
       saveLocalWorkspace();
@@ -836,13 +915,112 @@
       if (currentUser.permissions.includes('review_inventory')) await runCalculate();
     }
 
+    let authorityRefrigerants = [];
+    let authorityAliases = [];
+
+    function normKey(s) {
+      return String(s || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    }
+
+    async function loadAuthorityCatalog() {
+      try {
+        const [man, ref] = await Promise.all([
+          api('/api/authority/manifest'),
+          api('/api/authority/refrigerants'),
+        ]);
+        if (man && man.electricity_114 && Array.isArray(man.electricity_114.items)) {
+          const sel = document.getElementById('electricityCategory');
+          if (sel) {
+            sel.innerHTML = man.electricity_114.items.map(it =>
+              `<option value="${it.id}"${it.is_primary_for_inventory ? ' selected' : ''}>${it.category}（${it.value} ${it.unit}${it.is_primary_for_inventory ? '，預設' : ''}）</option>`
+            ).join('');
+          }
+        }
+        if (ref && Array.isArray(ref.items)) {
+          authorityRefrigerants = ref.items;
+          authorityAliases = ref.aliases || [];
+          const dl = document.getElementById('refrigerantOptions');
+          if (dl) {
+            const opts = [];
+            for (const a of authorityAliases) {
+              const t = a.terms && a.terms[0];
+              const code = a.targets && a.targets[0] && a.targets[0].code;
+              if (t) opts.push(`<option value="${t}" label="${t} → ${code || ''}（Cl 別名）"></option>`);
+            }
+            for (const g of authorityRefrigerants) {
+              const tag = g.entity_type === 'blend' ? '混合' : '單一';
+              const val = g.moenv_code || g.id;
+              const gwpTxt = g.moenv_113 !== null ? `GWP=${g.moenv_113}` : 'AR5未列';
+              opts.push(`<option value="${val}" label="${g.name_zh} [${val}]（${tag} · ${gwpTxt}）"></option>`);
+            }
+            dl.innerHTML = opts.join('');
+          }
+          updateMaterialResolveHint();
+        }
+      } catch (e) {
+        console.warn('載入權威底座清單失敗:', e);
+      }
+    }
+
+    function updateMaterialResolveHint() {
+      const hint = document.getElementById('materialResolveHint');
+      const val = (document.getElementById('materialCodeInput')?.value || '').trim();
+      if (!hint) return;
+      if (!val || currentScenarioKey !== 'cooling' || authorityRefrigerants.length === 0) {
+        hint.textContent = currentScenarioKey === 'cooling'
+          ? '支援 Cl 別名與 F 氟 371 種冷媒（輸入 R32、R410a、R407c 等）'
+          : '可直接修改代碼，或由下方「全代碼表搜尋」一鍵填入';
+        hint.style.color = 'var(--muted)';
+        return;
+      }
+      const nq = normKey(val);
+      let aliasCode = '';
+      for (const a of authorityAliases) {
+        if ((a.terms || []).some(t => normKey(t) === nq)) {
+          aliasCode = (a.targets && a.targets[0] && a.targets[0].code) || '';
+          break;
+        }
+      }
+      const hit = authorityRefrigerants.find(g =>
+        (aliasCode && g.moenv_code && g.moenv_code.toUpperCase() === aliasCode.toUpperCase()) ||
+        (g.moenv_code && normKey(g.moenv_code) === nq) ||
+        normKey(g.id) === nq ||
+        (g.aliases || []).some(a => normKey(a) === nq)
+      );
+      if (hit) {
+        const tag = hit.entity_type === 'blend' ? '混合冷媒' : '單一物質';
+        const gwpTxt = hit.moenv_113 !== null ? `MOENV 113 GWP = ${hit.moenv_113}` : 'AR5 未收錄';
+        hint.textContent = `✓ 已對應：${hit.moenv_code || hit.id} ${hit.name_zh}（${tag} · ${gwpTxt}）`;
+        hint.style.color = 'var(--primary)';
+      } else {
+        hint.textContent = '⚠ 尚未對應至 F 氟冷媒清單，請確認拼寫或改選建議項目';
+        hint.style.color = 'var(--warn)';
+      }
+    }
+
+    function applyEquipmentCode(code, name) {
+      const inp = document.getElementById('equipmentCodeInput');
+      const hint = document.getElementById('equipResolveHint');
+      if (inp) inp.value = code;
+      if (hint) { hint.textContent = `✓ 已填入：${code} ${name}`; hint.style.color = 'var(--primary)'; }
+    }
+
+    function applyMaterialCode(code, name) {
+      const inp = document.getElementById('materialCodeInput');
+      const hint = document.getElementById('materialResolveHint');
+      if (inp) inp.value = code;
+      if (hint) { hint.textContent = `✓ 已填入：${code} ${name}`; hint.style.color = 'var(--primary)'; }
+      if (currentScenarioKey === 'cooling') updateMaterialResolveHint();
+    }
+
     async function searchCodebook() {
       const q = document.getElementById('codeSearchQuery').value;
       const res = await api(`/api/codebook/search?q=${encodeURIComponent(q)}`);
       const el = document.getElementById('codeSearchResults');
+      const escAttr = (s) => String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
       el.innerHTML = `
-        <div><strong>設備代碼 (附表七)：</strong>${res.equipment_codes.map(e => `<code>${e.code}</code> ${e.name}`).join(' | ') || '無'}</div>
-        <div style="margin-top:0.4rem;"><strong>原燃物料代碼 (附表八)：</strong>${res.material_codes.map(m => `<code>${m.code}</code> ${m.name}`).join(' | ') || '無'}</div>
+        <div><strong>設備代碼 (附表七，點擊填入欄位 ①)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.equipment_codes.map(e => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyEquipmentCode('${escAttr(e.code)}','${escAttr(e.name)}')"><code>${e.code}</code> ${e.name}</button>`).join('') || '無'}</div></div>
+        <div style="margin-top:0.5rem;"><strong>原燃物料代碼 (附表八，點擊填入欄位 ②)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.material_codes.map(m => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyMaterialCode('${escAttr(m.code)}','${escAttr(m.name)}')"><code>${m.code}</code> ${m.name}</button>`).join('') || '無'}</div></div>
       `;
     }
 
@@ -875,6 +1053,8 @@
 
         document.getElementById('valAr5').textContent = report.tracks.MOENV_AR5.total_co2e_tonnes.toFixed(3);
         document.getElementById('valAr6').textContent = report.tracks.IPCC_AR6_2021.total_co2e_tonnes.toFixed(3);
+        const wg3El = document.getElementById('valWg3');
+        if (wg3El && report.tracks.IPCC_AR6_WGIII_T9) wg3El.textContent = report.tracks.IPCC_AR6_WGIII_T9.total_co2e_tonnes.toFixed(3);
         document.getElementById('valErrata').textContent = report.tracks.IPCC_AR6_ERRATA_2025.total_co2e_tonnes.toFixed(3);
 
         document.getElementById('biogenicInfo').innerHTML =

@@ -275,8 +275,8 @@ describe('Phase 4: Web 應用、RBAC 帳密、加密備份、XLSX/ODS 配接器�
     const calcJson = calcRes.json<{
       report: { tracks: { MOENV_AR5: { total_co2e_tonnes: number } } };
     }>();
-    // 200 * 0.474 + 10 * 8.5 * 0.00001 * 1300 = 94.8 + 1.17 = 95.970
-    expect(calcJson.report.tracks.MOENV_AR5.total_co2e_tonnes).toBe(95.97);
+    // 200 * 0.466 (S 硫同步 114 年度產業電力排碳係數) + 10 * 8.5 * 0.00001 * 1300 = 93.2 + 1.17 = 94.370
+    expect(calcJson.report.tracks.MOENV_AR5.total_co2e_tonnes).toBe(94.37);
 
     const xlsxRes = await invokeApp(requestHandler, {
       method: 'GET',
@@ -449,7 +449,8 @@ describe('Phase 4: Web 應用、RBAC 帳密、加密備份、XLSX/ODS 配接器�
     const calcJson = (await calcRes.json()) as {
       report: { tracks: { MOENV_AR5: { total_co2e_tonnes: number } } };
     };
-    expect(calcJson.report.tracks.MOENV_AR5.total_co2e_tonnes).toBe(47.4);
+    // 100 千度 × 0.466 (S 硫同步 114 年度產業電力排碳係數) = 46.6 tCO2e
+    expect(calcJson.report.tracks.MOENV_AR5.total_co2e_tonnes).toBe(46.6);
 
     const xlsxRes = await workerEntry.fetch(
       new Request('https://example.workers.dev/api/export/xlsx', {

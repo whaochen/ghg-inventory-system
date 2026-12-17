@@ -1,0 +1,254 @@
+{
+  "meta": {
+    "is_official": false,
+    "schema_version": "1.0",
+    "disclaimer": "本檔案所列詞彙皆為「檢索輔助別名（非官方原名）」，僅供使用者以白話、商業俗名、連字號差異或英文化學縮寫查找對應代碼；盤查填報與查驗一律以《溫室氣體盤查作業相關代碼檔V2》[C-MOENV-CODES-V2] 之官方代碼與官方原文為準。",
+    "related_citation_id": "C-MOENV-CODES-V2"
+  },
+  "aliases": [
+    {
+      "id": "alias-r32",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R32", "R-32", "HFC32"],
+      "targets": [{ "appendix": "app8", "code": "GG1839" }],
+      "note": "官方附表八原名為「二氟甲烷(HFC-32)，CH2F2」，未列 R32 商業編號。"
+    },
+    {
+      "id": "alias-r134a",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R134a", "R-134a", "HFC134a"],
+      "targets": [{ "appendix": "app8", "code": "GG1835" }],
+      "note": "官方附表八原名為「1,1,1,2-四氟乙烷(HFC-134a)，CH2FCF3」，未列 R134a 編號。"
+    },
+    {
+      "id": "alias-r125",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R125", "R-125", "HFC125"],
+      "targets": [{ "appendix": "app8", "code": "GG1837" }],
+      "note": "官方附表八原名為「1,1,1,2,2-五氟乙烷(HFC-125)，CHF2CF3」。"
+    },
+    {
+      "id": "alias-r143a",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R143a", "R-143a", "HFC143a"],
+      "targets": [{ "appendix": "app8", "code": "GG1833" }],
+      "note": "官方附表八原名為「1,1,1-三氟乙烷(HFC-143a)，CH3CF3」。"
+    },
+    {
+      "id": "alias-r152a",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R152a", "R-152a", "HFC152a"],
+      "targets": [{ "appendix": "app8", "code": "GG1831" }],
+      "note": "官方附表八原名為「1,1-二氟乙烷(HFC-152a)，CH3CHF2」。"
+    },
+    {
+      "id": "alias-r23",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R23", "R-23", "HFC23"],
+      "targets": [{ "appendix": "app8", "code": "GG1840" }],
+      "note": "官方附表八原名為「三氟甲烷(HFC-23)，CHF3」。"
+    },
+    {
+      "id": "alias-r227ea",
+      "is_official": false,
+      "category": "冷媒／滅火氣體俗名",
+      "terms": ["R227ea", "R-227ea", "FM-200", "FM200", "HFC227ea"],
+      "targets": [{ "appendix": "app8", "code": "GG1829" }],
+      "note": "官方附表八原名為「1,1,1,2,3,3,3-七氟丙烷(HFC-227ea)，CF3CHFCF3」。"
+    },
+    {
+      "id": "alias-r245fa",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R245fa", "R-245fa", "HFC245fa"],
+      "targets": [{ "appendix": "app8", "code": "GG1824" }],
+      "note": "官方附表八原名為「1,1,1,3,3-五氟丙烷(HFC-245fa)，CHF2CH2CF3」。"
+    },
+    {
+      "id": "alias-r1234yf",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["R1234yf", "R-1234yf", "HFO-1234yf", "HFO1234yf"],
+      "targets": [{ "appendix": "app8", "code": "GG18N2" }],
+      "note": "官方附表八原名為「2,3,3,3-四氟1-丙烯(HFC-1234yf)，CF3CF=CH2」。"
+    },
+    {
+      "id": "alias-r410a",
+      "is_official": false,
+      "category": "冷媒連字號變體",
+      "terms": ["R-410A", "R-410a", "R410A"],
+      "targets": [{ "appendix": "app8", "code": "GG1814" }],
+      "note": "官方附表八原名為「R410a」（無連字號、小寫 a）；附表八另有 GG1853（R-410B）。"
+    },
+    {
+      "id": "alias-r404a",
+      "is_official": false,
+      "category": "冷媒連字號變體",
+      "terms": ["R-404A", "R-404a", "R404A"],
+      "targets": [{ "appendix": "app8", "code": "GG1819" }],
+      "note": "官方附表八原名為「R404a」（無連字號）。"
+    },
+    {
+      "id": "alias-r407c",
+      "is_official": false,
+      "category": "冷媒連字號變體",
+      "terms": ["R-407C", "R-407c", "R407C"],
+      "targets": [{ "appendix": "app8", "code": "GG1816" }],
+      "note": "官方附表八原名為「R407c」（無連字號）。"
+    },
+    {
+      "id": "alias-r507a",
+      "is_official": false,
+      "category": "冷媒連字號變體",
+      "terms": ["R507A", "R-507", "R507a"],
+      "targets": [
+        { "appendix": "app8", "code": "GG1811" },
+        { "appendix": "app8", "code": "GG1878" }
+      ],
+      "note": "官方附表八同時收錄 GG1811（R507）與 GG1878（R-507A），請依原表確認選用。"
+    },
+    {
+      "id": "alias-co2",
+      "is_official": false,
+      "category": "化學式／英文縮寫",
+      "terms": ["CO2", "carbon dioxide", "二氧化碳滅火劑"],
+      "targets": [{ "appendix": "app8", "code": "180014" }],
+      "note": "官方附表八原名僅寫「二氧化碳」，未附化學式 CO2。"
+    },
+    {
+      "id": "alias-ch4",
+      "is_official": false,
+      "category": "化學式／英文縮寫",
+      "terms": ["CH4", "methane"],
+      "targets": [
+        { "appendix": "app8", "code": "180177" },
+        { "appendix": "app8", "code": "180176" }
+      ],
+      "note": "官方附表八原名為「甲烷」(180177，GWP 28) 與「石化甲烷」(180176，GWP 30)。依環境部 114 年度起資訊平台規則：化石燃料之製程／逸散採石化甲烷 (30)，燃料燃燒（固定／移動）採一般甲烷 (28)；歷史年度或其他制度請另行確認，不可無條件套用。"
+    },
+    {
+      "id": "alias-n2o",
+      "is_official": false,
+      "category": "化學式／英文縮寫",
+      "terms": ["N2O", "nitrous oxide", "笑氣"],
+      "targets": [{ "appendix": "app8", "code": "GG1802" }],
+      "note": "官方附表八原名為「氧化亞氮」，未附化學式 N2O。"
+    },
+    {
+      "id": "alias-sf6",
+      "is_official": false,
+      "category": "化學式／英文縮寫",
+      "terms": ["SF6", "sulphur hexafluoride", "sulfur hexafluoride"],
+      "targets": [{ "appendix": "app8", "code": "180122" }],
+      "note": "官方附表八原名為「六氟化硫」，未附化學式 SF6。"
+    },
+    {
+      "id": "alias-nf3",
+      "is_official": false,
+      "category": "化學式／英文縮寫",
+      "terms": ["NF3", "nitrogen trifluoride"],
+      "targets": [{ "appendix": "app8", "code": "180123" }],
+      "note": "官方附表八原名為「三氟化氮」，未附化學式 NF3。"
+    },
+    {
+      "id": "alias-cf4",
+      "is_official": false,
+      "category": "冷媒／化學式縮寫",
+      "terms": ["R14", "R-14", "PFC14"],
+      "targets": [{ "appendix": "app8", "code": "GG1803" }],
+      "note": "官方附表八原名為「四氟化碳(PFC-14)，CF4」。"
+    },
+    {
+      "id": "alias-c2f6",
+      "is_official": false,
+      "category": "冷媒／化學式縮寫",
+      "terms": ["R116", "R-116", "PFC116"],
+      "targets": [{ "appendix": "app8", "code": "GG1804" }],
+      "note": "官方附表八原名為「六氟乙烷(PFC-116)，C2F6」。"
+    },
+    {
+      "id": "alias-purchased-elec",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["外購電力", "台電", "市電", "電費", "外購電"],
+      "targets": [
+        { "appendix": "app8", "code": "GG3500" },
+        { "appendix": "app8", "code": "350099" }
+      ],
+      "note": "官方附表八原名為「外購台電電力」(GG3500) 與「其他電力」(350099)；搜「外購電力」時附表七另有 B301「使用外購電力設備」。"
+    },
+    {
+      "id": "alias-purchased-steam",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["外購蒸汽", "外購蒸氣", "蒸氣"],
+      "targets": [{ "appendix": "app8", "code": "350009" }],
+      "note": "官方附表八原名為「蒸汽」(350009)。"
+    },
+    {
+      "id": "alias-lpg",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["LPG", "桶裝瓦斯", "液化瓦斯"],
+      "targets": [{ "appendix": "app8", "code": "350008" }],
+      "note": "官方附表八原名為「液化石油氣」(350008)。"
+    },
+    {
+      "id": "alias-lng",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["LNG"],
+      "targets": [{ "appendix": "app8", "code": "050004" }],
+      "note": "官方附表八原名為「液化天然氣」(050004)。"
+    },
+    {
+      "id": "alias-ng",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["NG", "天然瓦斯", "管線瓦斯"],
+      "targets": [{ "appendix": "app8", "code": "050002" }],
+      "note": "官方附表八原名為「天然氣」(050002)。"
+    },
+    {
+      "id": "alias-gasoline",
+      "is_official": false,
+      "category": "能源白話俗名",
+      "terms": ["無鉛汽油", "92汽油", "95汽油", "98汽油"],
+      "targets": [
+        { "appendix": "app8", "code": "170001" },
+        { "appendix": "app8", "code": "170031" },
+        { "appendix": "app8", "code": "170032" },
+        { "appendix": "app8", "code": "170033" }
+      ],
+      "note": "官方附表八收錄「車用汽油」(170001) 及 92/95/98 無鉛汽油（170031–170033），請依清冊規範選用。"
+    },
+    {
+      "id": "alias-gis",
+      "is_official": false,
+      "category": "設備白話俗名",
+      "terms": ["GIS", "GIS開關"],
+      "targets": [{ "appendix": "app7", "code": "B206" }],
+      "note": "官方附表七原名為「氣體絕緣開關」(B206)。"
+    },
+    {
+      "id": "alias-refrigerant-generic",
+      "is_official": false,
+      "category": "冷媒俗名",
+      "terms": ["冷媒", "雪種", "製冷劑"],
+      "targets": [
+        { "appendix": "app8", "code": "GG1839" },
+        { "appendix": "app8", "code": "GG1835" },
+        { "appendix": "app8", "code": "GG1814" },
+        { "appendix": "app8", "code": "GG1816" },
+        { "appendix": "app8", "code": "GG1819" }
+      ],
+      "note": "通用碼 190239（冷媒）已於附表十標示停用且未列於附表八；盤查須依實際冷媒種類選用對應代碼（此處列出常見 HFCs 輔助導引）。"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "synced_at": "2026-12-18T06:28:14+08:00",
+  "note": "本清單由 tools/sync_authority_data.py 自動產生，嚴禁手動修改 vendor/ 下之權威快照。",
+  "files": [
+    {
+      "tool_id": "Cl",
+      "tool_name": "code-lookup-web",
+      "tool_url": "https://code-lookup-web.pages.dev/",
+      "source_rel_path": "code-lookup-web/src/data/citations.json",
+      "source_filename": "citations.json",
+      "vendor_filename": "cl_citations.json",
+      "size_bytes": 10176,
+      "sha256": "c03cbf321ca157f103cda22776d2446c503c1c647295fd09a91d102dd7f1f48d",
+      "sha256_short": "c03cbf32",
+      "record_count": 8,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "Cl",
+      "tool_name": "code-lookup-web",
+      "tool_url": "https://code-lookup-web.pages.dev/",
+      "source_rel_path": "code-lookup-web/src/data/codes_master.json",
+      "source_filename": "codes_master.json",
+      "vendor_filename": "cl_codes_master.json",
+      "size_bytes": 1669256,
+      "sha256": "5132cf4846b26cc3c7d705ef45428b8c8fbafeff0152765f3881000bba3182ab",
+      "sha256_short": "5132cf48",
+      "record_count": 7473,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "Cl",
+      "tool_name": "code-lookup-web",
+      "tool_url": "https://code-lookup-web.pages.dev/",
+      "source_rel_path": "code-lookup-web/src/data/search_aliases.json",
+      "source_filename": "search_aliases.json",
+      "vendor_filename": "cl_search_aliases.json",
+      "size_bytes": 10143,
+      "sha256": "21a0edff9787de251382fef7d0c0aaadb65bd15b0a6221f101962f797da00f5c",
+      "sha256_short": "21a0edff",
+      "record_count": 28,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "S",
+      "tool_name": "factor-lookup-web",
+      "tool_url": "https://factor-lookup-web.pages.dev/",
+      "source_rel_path": "factor-lookup-web/src/data/citations.json",
+      "source_filename": "citations.json",
+      "vendor_filename": "s_citations.json",
+      "size_bytes": 6150,
+      "sha256": "981e761e9574fea2f76c663a09a9460b196a0ef892863afc7265ee4f36b618c7",
+      "sha256_short": "981e761e",
+      "record_count": 7,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "S",
+      "tool_name": "factor-lookup-web",
+      "tool_url": "https://factor-lookup-web.pages.dev/",
+      "source_rel_path": "factor-lookup-web/src/data/factors_113.json",
+      "source_filename": "factors_113.json",
+      "vendor_filename": "s_factors_113.json",
+      "size_bytes": 638746,
+      "sha256": "7d920290656ce3ba2a936c14269a2ed69dcc06007723fcf71af6bd05094a06bc",
+      "sha256_short": "7d920290",
+      "record_count": 347,
+      "breakdown": {
+        "stationary": 53,
+        "mobile_co2": 7,
+        "mobile_ch4_n2o": 8,
+        "process": 226,
+        "fugitive": 53
+      }
+    },
+    {
+      "tool_id": "S",
+      "tool_name": "factor-lookup-web",
+      "tool_url": "https://factor-lookup-web.pages.dev/",
+      "source_rel_path": "factor-lookup-web/src/data/lhv_114.json",
+      "source_filename": "lhv_114.json",
+      "vendor_filename": "s_lhv_114.json",
+      "size_bytes": 4728,
+      "sha256": "b21b1303ad81a23bba31813faa7859dee33e946349817cb8e47b40d87d23c010",
+      "sha256_short": "b21b1303",
+      "record_count": 6,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "S",
+      "tool_name": "factor-lookup-web",
+      "tool_url": "https://factor-lookup-web.pages.dev/",
+      "source_rel_path": "factor-lookup-web/src/data/electricity_114.json",
+      "source_filename": "electricity_114.json",
+      "vendor_filename": "s_electricity_114.json",
+      "size_bytes": 3099,
+      "sha256": "711d9ab81ea8764dc6e76837d28137a5662e066bbd739b275c4703bc78e76515",
+      "sha256_short": "711d9ab8",
+      "record_count": 3,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "F",
+      "tool_name": "gwp-toolbox",
+      "tool_url": "https://gwp-toolbox.pages.dev/",
+      "source_rel_path": "gwp-toolbox/src/data/citations.json",
+      "source_filename": "citations.json",
+      "vendor_filename": "f_citations.json",
+      "size_bytes": 11272,
+      "sha256": "3af931bb5c33f58af52b5ff398d8716b3d12cc264d65813c191b606bbcc85b46",
+      "sha256_short": "3af931bb",
+      "record_count": 11,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "F",
+      "tool_name": "gwp-toolbox",
+      "tool_url": "https://gwp-toolbox.pages.dev/",
+      "source_rel_path": "gwp-toolbox/src/data/gwp_master.json",
+      "source_filename": "gwp_master.json",
+      "vendor_filename": "f_gwp_master.json",
+      "size_bytes": 1129740,
+      "sha256": "26dce1fd81bcb29d46a0360415ac07ec0c38b1a549bb72657874eb42497261b8",
+      "sha256_short": "26dce1fd",
+      "record_count": 382,
+      "breakdown": {
+        "substance": 316,
+        "scenario": 4,
+        "blend": 55,
+        "code_item": 7
+      }
+    }
+  ]
+}

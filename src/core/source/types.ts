@@ -51,6 +51,8 @@ export interface ActivityRecord {
   evidence_files: EvidenceFileRef[];
   /** 若使用自廠熱值或碳含量，須關聯 LabTestRecord ID */
   lab_test_id?: string;
+  /** 外購電力 114 年度係數類別 ID（elec114-industry | elec114-overall | elec114-residential） */
+  electricity_category_id?: string;
 }
 
 export interface ActivityValidationWarning {
