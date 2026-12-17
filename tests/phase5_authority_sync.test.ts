@@ -5,11 +5,12 @@ import {
 } from '../src/core/calculators/index.js';
 import { ALL_GWP_PROFILES, getGwpEntry } from '../src/core/gwpProjector.js';
 import { defaultCitationRegistry } from '../src/registry/CitationRegistry.js';
+import { defaultMoenvDataStore } from '../src/registry/MoenvDataStore.js';
 import { defaultVendorAuthorityStore } from '../src/registry/VendorAuthorityStore.js';
 
 describe('Phase 5: Cl / S / F 三座權威底座同步與引擎升級驗證', () => {
-  it('sync_manifest.json 應完整紀錄 9 份快照且三座 citations 已註冊', () => {
-    expect(defaultVendorAuthorityStore.syncManifest.files).toHaveLength(9);
+  it('sync_manifest.json 應完整紀錄 10 份快照（含 Cl 設備原料對應表）且三座 citations 已註冊', () => {
+    expect(defaultVendorAuthorityStore.syncManifest.files).toHaveLength(10);
     expect(defaultVendorAuthorityStore.gwpList.length).toBeGreaterThanOrEqual(380);
     expect(
       defaultVendorAuthorityStore.gwpList.filter((g) => g.entity_type === 'blend').length
@@ -98,5 +99,21 @@ describe('Phase 5: Cl / S / F 三座權威底座同步與引擎升級驗證', ()
     const bio = getGwpEntry('CH4', 'IPCC_AR6_ERRATA_2025', 'biogenic_or_wastewater');
     expect(bio.availability_status).toBe('verified');
     expect(bio.gwp_value).toBe(25.3);
+  });
+
+  it('複用 Cl equipment_material_links.json：9 族群 358 台設備且選 4091 空調可連動冷媒下拉', () => {
+    const catalog = defaultMoenvDataStore.equipmentLinks.getCatalog();
+    expect(catalog.groups.length).toBe(10); // all + 9 互斥族群
+    expect(catalog.equipment.length).toBe(358);
+
+    const rec4091 = defaultMoenvDataStore.equipmentLinks.getMaterialsForEquipment('4091');
+    expect(rec4091.group).toBe('cooling');
+    expect(rec4091.primary.some((m) => m.code === 'GG1839')).toBe(true); // R-32
+    expect(rec4091.primary.some((m) => m.code === 'GG1814')).toBe(true); // R-410A
+    expect(rec4091.secondary.length).toBeGreaterThan(20); // 其餘 HFC/HFO/R-系列冷媒
+    expect(rec4091.reason).toContain('非冷媒');
+
+    const rec0298 = defaultMoenvDataStore.equipmentLinks.getMaterialsForEquipment('0298');
+    expect(rec0298.primary.length + rec0298.secondary.length).toBeGreaterThan(0);
   });
 });

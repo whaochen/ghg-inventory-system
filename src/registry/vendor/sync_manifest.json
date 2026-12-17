@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "synced_at": "2026-12-18T06:28:14+08:00",
+  "synced_at": "2026-12-18T07:43:14+08:00",
   "note": "本清單由 tools/sync_authority_data.py 自動產生，嚴禁手動修改 vendor/ 下之權威快照。",
   "files": [
     {
@@ -40,6 +40,19 @@
       "sha256": "21a0edff9787de251382fef7d0c0aaadb65bd15b0a6221f101962f797da00f5c",
       "sha256_short": "21a0edff",
       "record_count": 28,
+      "breakdown": {}
+    },
+    {
+      "tool_id": "Cl",
+      "tool_name": "code-lookup-web",
+      "tool_url": "https://code-lookup-web.pages.dev/",
+      "source_rel_path": "code-lookup-web/src/data/equipment_material_links.json",
+      "source_filename": "equipment_material_links.json",
+      "vendor_filename": "cl_equipment_material_links.json",
+      "size_bytes": 17467,
+      "sha256": "e26bdaf566b1901bf60f804c7fd2ae70edec1c3f7de5e1a38d4daeab6f87aa2a",
+      "sha256_short": "e26bdaf5",
+      "record_count": 19,
       "breakdown": {}
     },
     {

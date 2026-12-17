@@ -328,6 +328,15 @@ export default {
         });
       }
 
+      if (method === 'GET' && path === '/api/authority/equipment-catalog') {
+        return jsonResponse(defaultMoenvDataStore.equipmentLinks.getCatalog());
+      }
+
+      if (method === 'GET' && path === '/api/authority/equipment-materials') {
+        const code = (url.searchParams.get('code') ?? '').trim();
+        return jsonResponse(defaultMoenvDataStore.equipmentLinks.getMaterialsForEquipment(code));
+      }
+
       if (method === 'GET' && path === '/api/authority/refrigerants') {
         const items = defaultMoenvDataStore.vendor.gwpList
           .filter((g) => g.entity_type === 'blend' || g.entity_type === 'substance')

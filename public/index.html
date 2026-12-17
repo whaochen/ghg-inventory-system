@@ -238,10 +238,27 @@
             <label>這台設備／帳單您平常怎麼稱呼？</label>
             <input id="ownerLabel" />
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.5rem;">
               <div>
-                <label id="fuelQuestionLabel">常用推薦快速帶入（選填）</label>
-                <select id="materialCode" onchange="onMaterialChange()"></select>
+                <label>1. 設備族群（Cl 9 大分類）</label>
+                <select id="equipGroupSelect" onchange="onEquipGroupChange()">
+                  <option value="all">載入中…</option>
+                </select>
+              </div>
+              <div>
+                <label>2. 選擇設備（附表七 · 358 台）</label>
+                <select id="equipmentSelect" onchange="onEquipmentChange()">
+                  <option value="">請先選擇設備…</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.5rem; margin-top: 0.35rem;">
+              <div>
+                <label id="fuelQuestionLabel">3. 使用的燃料／冷媒／原燃物料（附表八 · 依設備自動連動）</label>
+                <select id="materialSelect" onchange="onMaterialSelectChange()">
+                  <option value="">請先選擇上方設備…</option>
+                </select>
               </div>
               <div>
                 <label>手邊單據上的單位</label>
@@ -249,20 +266,19 @@
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.25rem; padding: 0.6rem; background: #0b1120; border: 1px dashed var(--border); border-radius: 8px;">
-              <div>
-                <label style="color: var(--info);">① 設備編碼（附表七 · 可自由改）</label>
-                <input id="equipmentCodeInput" list="equipRecommendOptions" placeholder="例：4091、4092、0298" style="margin-bottom: 0.2rem;" />
-                <div id="equipResolveHint" style="font-size: 0.74rem; color: var(--muted);">預設帶入推薦設備，不硬性鎖死</div>
-              </div>
-              <div>
-                <label style="color: var(--info);">② 原燃物料／冷媒編碼（附表八 · 可搜別名）</label>
-                <input id="materialCodeInput" placeholder="例：GG1839、R32、R410a、R407c" oninput="updateMaterialResolveHint()" style="margin-bottom: 0.2rem;" />
-                <div id="materialResolveHint" style="font-size: 0.74rem; color: var(--muted);">可直接輸入代碼或俗名（如 R32、R410a）</div>
-              </div>
+            <div id="linkReasonBox" style="font-size: 0.78rem; color: var(--muted); background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.75rem; margin-top: 0.35rem; line-height: 1.45;">
+              連動規則來自 <strong>Cl 氯代碼工具箱</strong>（<code>equipment_material_links.json</code>，非官方強制綁定，請依現場銘牌為準）。
             </div>
-            <datalist id="equipRecommendOptions"></datalist>
-            <datalist id="refrigerantOptions"></datalist>
+
+            <div id="toolboxQuickLinks" style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0.4rem; font-size: 0.76rem;">
+              <span style="color: var(--muted);">開啟工具箱查證：</span>
+              <a id="linkCl" href="https://code-lookup-web.pages.dev/" target="_blank" rel="noopener noreferrer" style="color: var(--info);">Cl 氯代碼</a>
+              <span>·</span>
+              <a id="linkS" href="https://factor-lookup-web.pages.dev/" target="_blank" rel="noopener noreferrer" style="color: var(--info);">S 硫係數與熱值</a>
+              <span>·</span>
+              <a id="linkF" href="https://gwp-toolbox.pages.dev/" target="_blank" rel="noopener noreferrer" style="color: var(--info);">F 氟 GWP</a>
+              <span style="margin-left: auto;"><a href="#codeSearchDetails" onclick="openCodeSearch()" style="color: var(--warn);">找不到？搜尋全部代碼／輸入 R32 俗名</a></span>
+            </div>
 
             <div id="elecCategoryWrap" class="hidden" style="margin-top: 0.5rem;">
               <label>114 年度電力排碳係數種類（同步自 S 硫權威底座）</label>
@@ -307,7 +323,7 @@
 
           <!-- 全代碼表萬用搜尋器 -->
           <hr style="border-color: var(--border); margin: 1.25rem 0;" />
-          <details>
+          <details id="codeSearchDetails">
             <summary style="cursor: pointer; color: var(--info); font-weight: 600; font-size: 0.9rem;">
               🔍 找不到對應卡片？直接搜尋環境部《代碼檔 V2》(358 設備 × 6,222 原燃物料)
             </summary>
@@ -582,6 +598,24 @@
       renderWorkspace();
     }
 
+    const SCENARIO_TO_CL_DEFAULT = {
+      electricity: { group: 'power_gis', equip: 'B301', mat: 'GG3500' },
+      cooling: { group: 'cooling', equip: '4091', mat: 'GG1839' },
+      generator: { group: 'engine_gen', equip: '0298', mat: '170006' },
+      stove_boiler: { group: 'boiler_furnace', equip: '0002', mat: '050002' },
+      vehicle: { group: 'vehicle_mobile', equip: '9791', mat: '170001' },
+      forklift_mower: { group: 'vehicle_mobile', equip: '9792', mat: '170006' },
+      fire_extinguisher: { group: 'fire', equip: '9798', mat: '180014' },
+      welding: { group: 'welding_gas', equip: '9000', mat: '180191' },
+      gas_cylinder_lab: { group: 'welding_gas', equip: 'B204', mat: 'GG1802' },
+      septic: { group: 'septic_bio', equip: '9795', mat: '360006' },
+    };
+
+    let equipmentCatalog = null;
+    let currentLinkedMaterials = new Map();
+    let currentEquipmentMeta = null;
+    let pendingScenarioSelection = null;
+
     function selectScenario(key, btnEl) {
       currentScenarioKey = key;
       document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
@@ -590,64 +624,151 @@
       const sc = ALL_SCENARIOS[key];
       document.getElementById('learnBox').innerHTML = sc.learnHtml;
       document.getElementById('ownerLabel').value = sc.defaultLabel;
-      document.getElementById('fuelQuestionLabel').textContent = sc.question;
       document.getElementById('actQty').value = sc.defaultQty;
       document.getElementById('actEvidence').value = sc.defaultEvidence;
+      document.getElementById('electricForkliftNotice').classList.add('hidden');
+      document.getElementById('scenarioFormBody').classList.remove('hidden');
 
-      const matSel = document.getElementById('materialCode');
-      matSel.innerHTML = sc.options.map((o, idx) => `<option value="${idx}">${o.text}</option>`).join('');
-      onMaterialChange();
+      const def = SCENARIO_TO_CL_DEFAULT[key] || {
+        group: 'all',
+        equip: sc.options[0]?.equip || '',
+        mat: sc.options[0]?.code || '',
+      };
+      if (equipmentCatalog) {
+        applyClSelection(def.group, def.equip, def.mat);
+      } else {
+        pendingScenarioSelection = def;
+      }
     }
 
-    function onMaterialChange() {
-      const sc = ALL_SCENARIOS[currentScenarioKey];
-      const optIdx = Number(document.getElementById('materialCode').value || 0);
-      const opt = sc.options[optIdx] || sc.options[0];
+    async function applyClSelection(groupId, preferEquipCode, preferMatCode) {
+      if (!equipmentCatalog) return;
+      const gSel = document.getElementById('equipGroupSelect');
+      if (gSel) {
+        const hasGroup = Array.from(gSel.options).some(o => o.value === groupId);
+        gSel.value = hasGroup ? groupId : 'all';
+      }
+      renderEquipmentOptions(gSel ? gSel.value : 'all', preferEquipCode);
+      await onEquipmentChange(preferMatCode);
+    }
 
-      const isElectricSkip = opt.code === 'ELECTRIC_SKIP';
-      document.getElementById('electricForkliftNotice').classList.toggle('hidden', !isElectricSkip);
-      document.getElementById('scenarioFormBody').classList.toggle('hidden', isElectricSkip);
-
-      const unitSel = document.getElementById('actUnit');
-      unitSel.innerHTML = opt.units.map(u => `<option value="${u}">${u}</option>`).join('');
-
-      // 帶入獨立的設備碼與原燃物料碼欄位（不硬性鎖死，使用者可自由修改）
-      const eqInp = document.getElementById('equipmentCodeInput');
-      const matInp = document.getElementById('materialCodeInput');
-      if (eqInp) eqInp.value = opt.equip || '';
-      if (matInp) {
-        matInp.value = opt.code || '';
-        if (currentScenarioKey === 'cooling') {
-          matInp.setAttribute('list', 'refrigerantOptions');
-          matInp.placeholder = '輸入冷媒俗名或代碼（371 種＋別名）';
-        } else {
-          matInp.removeAttribute('list');
-          matInp.placeholder = '例：170001、050002、GG3500';
+    function renderEquipmentOptions(groupId, preferEquipCode) {
+      const eSel = document.getElementById('equipmentSelect');
+      if (!eSel || !equipmentCatalog) return;
+      const list = groupId === 'all'
+        ? equipmentCatalog.equipment
+        : equipmentCatalog.equipment.filter(e => e.group === groupId);
+      eSel.innerHTML = list.map(e => `<option value="${e.code}">${e.code} — ${e.name}</option>`).join('');
+      if (preferEquipCode && list.some(e => e.code === preferEquipCode)) {
+        eSel.value = preferEquipCode;
+      } else if (preferEquipCode && groupId !== 'all') {
+        // 若目標設備不在該族群，自動切到全部設備以確保選得到
+        const allMatch = equipmentCatalog.equipment.find(e => e.code === preferEquipCode);
+        if (allMatch) {
+          document.getElementById('equipGroupSelect').value = allMatch.group || 'all';
+          renderEquipmentOptions(allMatch.group || 'all', preferEquipCode);
         }
       }
-      // 更新本情境推薦設備 datalist
-      const eqList = document.getElementById('equipRecommendOptions');
-      if (eqList) {
-        const seen = new Set();
-        const opts = [];
-        for (const o of sc.options) {
-          if (o.equip && !seen.has(o.equip)) {
-            seen.add(o.equip);
-            opts.push(`<option value="${o.equip}" label="${o.text}"></option>`);
+    }
+
+    async function onEquipGroupChange() {
+      const g = document.getElementById('equipGroupSelect').value;
+      renderEquipmentOptions(g, '');
+      await onEquipmentChange('');
+    }
+
+    function formatMaterialOptionLabel(m) {
+      const alias = m.aliases && m.aliases.length ? ` [${m.aliases.slice(0, 2).join('/')}]` : '';
+      const gwp = m.gwp_moenv_113 !== null ? ` · GWP=${m.gwp_moenv_113}` : '';
+      const lhv = !gwp && m.lhv_hint ? ` · ${m.lhv_hint}` : '';
+      return `${m.code} — ${m.name}${alias}${gwp}${lhv}`;
+    }
+
+    async function onEquipmentChange(preferMatCode) {
+      const eqCode = document.getElementById('equipmentSelect')?.value || '';
+      const mSel = document.getElementById('materialSelect');
+      if (!eqCode || !mSel) return;
+
+      mSel.innerHTML = '<option value="">載入對應原燃物料中…</option>';
+      try {
+        const rec = await api(`/api/authority/equipment-materials?code=${encodeURIComponent(eqCode)}`);
+        currentEquipmentMeta = rec;
+        currentLinkedMaterials = new Map();
+
+        const groupsHtml = [];
+        if (rec.primary && rec.primary.length) {
+          rec.primary.forEach(m => currentLinkedMaterials.set(m.code, m));
+          groupsHtml.push(
+            `<optgroup label="★ 常見主要配對建議（${rec.primary.length}）">` +
+            rec.primary.map(m => `<option value="${m.code}">${formatMaterialOptionLabel(m)}</option>`).join('') +
+            `</optgroup>`
+          );
+        }
+        if (rec.secondary && rec.secondary.length) {
+          rec.secondary.forEach(m => currentLinkedMaterials.set(m.code, m));
+          groupsHtml.push(
+            `<optgroup label="其他相關候選（${rec.secondary.length}）">` +
+            rec.secondary.map(m => `<option value="${m.code}">${formatMaterialOptionLabel(m)}</option>`).join('') +
+            `</optgroup>`
+          );
+        }
+        if (groupsHtml.length === 0) {
+          mSel.innerHTML = '<option value="">此設備無預設配對，請點下方「搜尋全部代碼」挑選</option>';
+        } else {
+          mSel.innerHTML = groupsHtml.join('');
+          if (preferMatCode && currentLinkedMaterials.has(preferMatCode)) {
+            mSel.value = preferMatCode;
           }
         }
-        if (currentScenarioKey === 'cooling') {
-          [['4091','住宅及商業建築空調'],['4092','冰水機'],['4096','獨立商用冷凍冷藏裝備'],['B205','車輛空調冷媒']].forEach(([c,n]) => {
-            if (!seen.has(c)) opts.push(`<option value="${c}" label="${c} ${n}"></option>`);
-          });
-        }
-        eqList.innerHTML = opts.join('');
-      }
-      const elecWrap = document.getElementById('elecCategoryWrap');
-      if (elecWrap) elecWrap.classList.toggle('hidden', currentScenarioKey !== 'electricity');
 
-      updateMaterialResolveHint();
+        const reasonBox = document.getElementById('linkReasonBox');
+        if (reasonBox) {
+          const reasonTxt = rec.reason
+            ? `<strong>Cl 配對建議（${rec.group_label}）：</strong>${rec.reason}`
+            : `<strong>${rec.equipment_code} ${rec.equipment_name}</strong>（${rec.group_label}）：尚無特定預設規則，請依實際投入使用下方「搜尋全部代碼」挑選附表八原燃物料。`;
+          reasonBox.innerHTML = `${reasonTxt}<div style="font-size:0.72rem;opacity:0.8;margin-top:0.2rem;">※ 非官方強制綁定，請依現場設備銘牌與實際燃料／冷媒為準。</div>`;
+        }
+        onMaterialSelectChange();
+      } catch (e) {
+        mSel.innerHTML = `<option value="">載入失敗：${e.message}</option>`;
+      }
+    }
+
+    function onMaterialSelectChange() {
+      const eqCode = document.getElementById('equipmentSelect')?.value || '';
+      const matCode = document.getElementById('materialSelect')?.value || '';
+      const meta = currentLinkedMaterials.get(matCode);
+
+      const unitSel = document.getElementById('actUnit');
+      const units = (meta && meta.recommended_units && meta.recommended_units.length)
+        ? meta.recommended_units
+        : ['公斤', '公噸', '公升', '立方公尺', '度'];
+      const prevUnit = unitSel.value;
+      unitSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+      if (units.includes(prevUnit)) unitSel.value = prevUnit;
+
+      // 外購電力才顯示 114 年度電力排碳係數選單
+      const isElec = meta ? meta.inferred_emission_type === 'purchased_electricity' : (matCode === 'GG3500' || matCode === '350099');
+      const elecWrap = document.getElementById('elecCategoryWrap');
+      if (elecWrap) elecWrap.classList.toggle('hidden', !isElec);
+
+      // 更新三座工具箱外連查證網址
+      const lCl = document.getElementById('linkCl');
+      const lS = document.getElementById('linkS');
+      const lF = document.getElementById('linkF');
+      if (lCl) lCl.href = `https://code-lookup-web.pages.dev/?q=${encodeURIComponent(matCode || eqCode)}`;
+      if (lS) lS.href = `https://factor-lookup-web.pages.dev/?q=${encodeURIComponent(isElec ? '電力排碳係數' : (meta?.name || ''))}`;
+      if (lF) lF.href = `https://gwp-toolbox.pages.dev/?q=${encodeURIComponent(meta?.gwp_moenv_113 !== null ? matCode : '')}`;
+
       onUnitChange();
+    }
+
+    function openCodeSearch() {
+      const d = document.getElementById('codeSearchDetails');
+      if (d) {
+        d.open = true;
+        setTimeout(() => document.getElementById('codeSearchQuery')?.focus(), 50);
+      }
     }
 
     function onUnitChange() {
@@ -871,41 +992,45 @@
 
     async function addSourceAndActivity() {
       if (currentWorkspace.boundary_version.locked) return alert('邊界版本已鎖定');
-      const sc = ALL_SCENARIOS[currentScenarioKey];
-      const optIdx = Number(document.getElementById('materialCode').value || 0);
-      const opt = sc.options[optIdx] || sc.options[0];
-      if (opt.code === 'ELECTRIC_SKIP') return;
+      const finalEquip = (document.getElementById('equipmentSelect')?.value || '').trim();
+      const finalMat = (document.getElementById('materialSelect')?.value || '').trim();
+      if (!finalEquip) return alert('請先選擇設備（附表七）');
+      if (!finalMat) return alert('請先選擇使用的燃料／冷媒／原燃物料（附表八）');
+
+      const meta = currentLinkedMaterials.get(finalMat);
+      const scope = meta?.inferred_scope || (finalMat === 'GG3500' || finalMat === '350099' ? 'scope_2' : 'scope_1');
+      const emissionType = meta?.inferred_emission_type || (scope === 'scope_2' ? 'purchased_electricity' : 'stationary');
+      const isBiomass = Boolean(meta?.is_biomass);
+      const ch4Origin = emissionType === 'fugitive' && finalEquip === '9795'
+        ? 'biogenic_or_wastewater'
+        : (emissionType === 'stationary' || emissionType === 'mobile' ? 'non_fossil_combustion' : undefined);
 
       const uid = Date.now().toString().slice(-4);
-      const sourceId = `SRC-${currentScenarioKey.toUpperCase().slice(0, 4)}-${uid}`;
-      const activityId = `ACT-${currentScenarioKey.toUpperCase().slice(0, 4)}-${uid}`;
+      const sourceId = `SRC-${finalEquip}-${uid}`;
+      const activityId = `ACT-${finalEquip}-${uid}`;
       const evFile = document.getElementById('actEvidence').value.trim();
       const evHash = document.getElementById('actEvidenceHash').value.trim();
+      const ownerLabel = (document.getElementById('ownerLabel').value || '').trim() ||
+        `${currentEquipmentMeta?.equipment_name || finalEquip} - ${meta?.name || finalMat}`;
 
-      const customEquip = (document.getElementById('equipmentCodeInput')?.value || '').trim();
-      const customMat = (document.getElementById('materialCodeInput')?.value || '').trim();
-      const finalEquip = customEquip || opt.equip;
-      const finalMat = customMat || opt.code;
-      if (!finalMat || finalMat === 'ELECTRIC_SKIP') return;
-
-      const elecCat = currentScenarioKey === 'electricity'
+      const elecCat = emissionType === 'purchased_electricity'
         ? (document.getElementById('electricityCategory')?.value || 'elec114-industry')
         : undefined;
 
       currentWorkspace.sources.push({
         source_id: sourceId, site_id: 'D00001',
-        owner_label: document.getElementById('ownerLabel').value,
+        owner_label: ownerLabel,
         process_no: 'G01', equipment_no: 'G' + uid, process_code: '000000',
         equipment_code: finalEquip, material_code: finalMat,
-        scope: opt.scope, emission_type: opt.emission_type,
-        is_biomass: Boolean(opt.biomass), is_chp: false, ch4_origin: opt.ch4_origin,
+        scope, emission_type: emissionType,
+        is_biomass: isBiomass, is_chp: false, ch4_origin: ch4Origin,
         codebook_citation_id: 'CIT-CODE-V2',
       });
       currentWorkspace.activities.push({
         activity_id: activityId, source_id: sourceId, in_use_this_year: true,
         activity_qty: Number(document.getElementById('actQty').value),
         activity_unit: document.getElementById('actUnit').value,
-        alloc_ratio: 1.0, data_source_desc: '白話情境引導填報', data_source_tier: 'periodic_measure',
+        alloc_ratio: 1.0, data_source_desc: 'Cl/S/F 連動選單填報', data_source_tier: 'periodic_measure',
         evidence_files: evFile ? [{ filename: evFile, ...(evHash ? { sha256: evHash } : {}) }] : [],
         ...(elecCat ? { electricity_category_id: elecCat } : {}),
       });
@@ -915,18 +1040,11 @@
       if (currentUser.permissions.includes('review_inventory')) await runCalculate();
     }
 
-    let authorityRefrigerants = [];
-    let authorityAliases = [];
-
-    function normKey(s) {
-      return String(s || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
-    }
-
     async function loadAuthorityCatalog() {
       try {
-        const [man, ref] = await Promise.all([
+        const [man, cat] = await Promise.all([
           api('/api/authority/manifest'),
-          api('/api/authority/refrigerants'),
+          api('/api/authority/equipment-catalog'),
         ]);
         if (man && man.electricity_114 && Array.isArray(man.electricity_114.items)) {
           const sel = document.getElementById('electricityCategory');
@@ -936,81 +1054,53 @@
             ).join('');
           }
         }
-        if (ref && Array.isArray(ref.items)) {
-          authorityRefrigerants = ref.items;
-          authorityAliases = ref.aliases || [];
-          const dl = document.getElementById('refrigerantOptions');
-          if (dl) {
-            const opts = [];
-            for (const a of authorityAliases) {
-              const t = a.terms && a.terms[0];
-              const code = a.targets && a.targets[0] && a.targets[0].code;
-              if (t) opts.push(`<option value="${t}" label="${t} → ${code || ''}（Cl 別名）"></option>`);
-            }
-            for (const g of authorityRefrigerants) {
-              const tag = g.entity_type === 'blend' ? '混合' : '單一';
-              const val = g.moenv_code || g.id;
-              const gwpTxt = g.moenv_113 !== null ? `GWP=${g.moenv_113}` : 'AR5未列';
-              opts.push(`<option value="${val}" label="${g.name_zh} [${val}]（${tag} · ${gwpTxt}）"></option>`);
-            }
-            dl.innerHTML = opts.join('');
+        if (cat && Array.isArray(cat.groups)) {
+          equipmentCatalog = cat;
+          const gSel = document.getElementById('equipGroupSelect');
+          if (gSel) {
+            gSel.innerHTML = cat.groups.map(g => `<option value="${g.id}">${g.label}（${g.count}）</option>`).join('');
           }
-          updateMaterialResolveHint();
+          const pending = pendingScenarioSelection || SCENARIO_TO_CL_DEFAULT[currentScenarioKey] || { group: 'cooling', equip: '4091', mat: 'GG1839' };
+          pendingScenarioSelection = null;
+          await applyClSelection(pending.group, pending.equip, pending.mat);
         }
       } catch (e) {
-        console.warn('載入權威底座清單失敗:', e);
+        console.warn('載入 Cl/S/F 權威底座失敗:', e);
       }
     }
 
-    function updateMaterialResolveHint() {
-      const hint = document.getElementById('materialResolveHint');
-      const val = (document.getElementById('materialCodeInput')?.value || '').trim();
-      if (!hint) return;
-      if (!val || currentScenarioKey !== 'cooling' || authorityRefrigerants.length === 0) {
-        hint.textContent = currentScenarioKey === 'cooling'
-          ? '支援 Cl 別名與 F 氟 371 種冷媒（輸入 R32、R410a、R407c 等）'
-          : '可直接修改代碼，或由下方「全代碼表搜尋」一鍵填入';
-        hint.style.color = 'var(--muted)';
-        return;
-      }
-      const nq = normKey(val);
-      let aliasCode = '';
-      for (const a of authorityAliases) {
-        if ((a.terms || []).some(t => normKey(t) === nq)) {
-          aliasCode = (a.targets && a.targets[0] && a.targets[0].code) || '';
-          break;
-        }
-      }
-      const hit = authorityRefrigerants.find(g =>
-        (aliasCode && g.moenv_code && g.moenv_code.toUpperCase() === aliasCode.toUpperCase()) ||
-        (g.moenv_code && normKey(g.moenv_code) === nq) ||
-        normKey(g.id) === nq ||
-        (g.aliases || []).some(a => normKey(a) === nq)
-      );
-      if (hit) {
-        const tag = hit.entity_type === 'blend' ? '混合冷媒' : '單一物質';
-        const gwpTxt = hit.moenv_113 !== null ? `MOENV 113 GWP = ${hit.moenv_113}` : 'AR5 未收錄';
-        hint.textContent = `✓ 已對應：${hit.moenv_code || hit.id} ${hit.name_zh}（${tag} · ${gwpTxt}）`;
-        hint.style.color = 'var(--primary)';
-      } else {
-        hint.textContent = '⚠ 尚未對應至 F 氟冷媒清單，請確認拼寫或改選建議項目';
-        hint.style.color = 'var(--warn)';
-      }
-    }
-
-    function applyEquipmentCode(code, name) {
-      const inp = document.getElementById('equipmentCodeInput');
-      const hint = document.getElementById('equipResolveHint');
-      if (inp) inp.value = code;
-      if (hint) { hint.textContent = `✓ 已填入：${code} ${name}`; hint.style.color = 'var(--primary)'; }
+    async function applyEquipmentCode(code) {
+      if (!equipmentCatalog) return;
+      const found = equipmentCatalog.equipment.find(e => e.code === code);
+      await applyClSelection(found ? found.group : 'all', code, '');
+      document.getElementById('equipmentSelect')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function applyMaterialCode(code, name) {
-      const inp = document.getElementById('materialCodeInput');
-      const hint = document.getElementById('materialResolveHint');
-      if (inp) inp.value = code;
-      if (hint) { hint.textContent = `✓ 已填入：${code} ${name}`; hint.style.color = 'var(--primary)'; }
-      if (currentScenarioKey === 'cooling') updateMaterialResolveHint();
+      const mSel = document.getElementById('materialSelect');
+      if (!mSel) return;
+      if (!Array.from(mSel.options).some(o => o.value === code)) {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = `${code} — ${name}（自搜尋加入）`;
+        mSel.insertBefore(opt, mSel.firstChild);
+      }
+      if (!currentLinkedMaterials.has(code)) {
+        currentLinkedMaterials.set(code, {
+          code,
+          name,
+          aliases: [],
+          gwp_moenv_113: null,
+          lhv_hint: null,
+          inferred_scope: (code === 'GG3500' || code === '350099') ? 'scope_2' : 'scope_1',
+          inferred_emission_type: (code === 'GG3500' || code === '350099') ? 'purchased_electricity' : (currentEquipmentMeta?.group === 'cooling' ? 'fugitive' : 'stationary'),
+          is_biomass: false,
+          recommended_units: (code === 'GG3500' || code === '350099') ? ['度', '千度'] : (currentEquipmentMeta?.group === 'cooling' ? ['公斤/年'] : ['公斤', '公噸', '公升', '立方公尺']),
+        });
+      }
+      mSel.value = code;
+      onMaterialSelectChange();
+      mSel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function searchCodebook() {
@@ -1019,8 +1109,8 @@
       const el = document.getElementById('codeSearchResults');
       const escAttr = (s) => String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
       el.innerHTML = `
-        <div><strong>設備代碼 (附表七，點擊填入欄位 ①)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.equipment_codes.map(e => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyEquipmentCode('${escAttr(e.code)}','${escAttr(e.name)}')"><code>${e.code}</code> ${e.name}</button>`).join('') || '無'}</div></div>
-        <div style="margin-top:0.5rem;"><strong>原燃物料代碼 (附表八，點擊填入欄位 ②)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.material_codes.map(m => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyMaterialCode('${escAttr(m.code)}','${escAttr(m.name)}')"><code>${m.code}</code> ${m.name}</button>`).join('') || '無'}</div></div>
+        <div><strong>設備代碼 (附表七，點擊切換並重新連動下拉)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.equipment_codes.map(e => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyEquipmentCode('${escAttr(e.code)}')"><code>${e.code}</code> ${e.name}</button>`).join('') || '無'}</div></div>
+        <div style="margin-top:0.5rem;"><strong>原燃物料代碼 (附表八，點擊選入下拉選單)：</strong><div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem;">${res.material_codes.map(m => `<button type="button" class="secondary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" onclick="applyMaterialCode('${escAttr(m.code)}','${escAttr(m.name)}')"><code>${m.code}</code> ${m.name}</button>`).join('') || '無'}</div></div>
       `;
     }
 

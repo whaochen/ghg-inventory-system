@@ -3,6 +3,7 @@ import efMoenv113 from './data/ef_moenv_113.json' with { type: 'json' };
 import ncv114 from './data/ncv_114.json' with { type: 'json' };
 import svc3Refs from './data/svc3_reference_tables.json' with { type: 'json' };
 import { CitationRegistry, defaultCitationRegistry } from './CitationRegistry.js';
+import { EquipmentLinkIndex } from './EquipmentLinkIndex.js';
 import { defaultVendorAuthorityStore } from './VendorAuthorityStore.js';
 import type { CitedEntry } from './types.js';
 
@@ -66,6 +67,7 @@ export class MoenvDataStore {
   readonly ncv114 = ncv114;
   readonly svc3 = svc3Refs;
   readonly vendor = defaultVendorAuthorityStore;
+  readonly equipmentLinks: EquipmentLinkIndex;
 
   private readonly processMap = new Map<string, ProcessEntry>();
   private readonly equipmentMap = new Map<string, EquipmentEntry>();
@@ -76,6 +78,11 @@ export class MoenvDataStore {
 
   constructor(private readonly registry: CitationRegistry = defaultCitationRegistry) {
     this.validateAllAndIndex();
+    this.equipmentLinks = new EquipmentLinkIndex(
+      this.codebook.table7_equipment_codes,
+      this.codebook.table8_material_codes,
+      this.vendor
+    );
   }
 
   private validateAllAndIndex(): void {

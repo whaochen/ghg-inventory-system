@@ -22,6 +22,7 @@ SOURCES = [
     ("Cl", "code-lookup-web", "https://code-lookup-web.pages.dev/", ROOT / "code-lookup-web/src/data/citations.json", "cl_citations.json", "list"),
     ("Cl", "code-lookup-web", "https://code-lookup-web.pages.dev/", ROOT / "code-lookup-web/src/data/codes_master.json", "cl_codes_master.json", "key:records"),
     ("Cl", "code-lookup-web", "https://code-lookup-web.pages.dev/", ROOT / "code-lookup-web/src/data/search_aliases.json", "cl_search_aliases.json", "key:aliases"),
+    ("Cl", "code-lookup-web", "https://code-lookup-web.pages.dev/", ROOT / "code-lookup-web/src/data/equipment_material_links.json", "cl_equipment_material_links.json", "key:rules"),
     ("S", "factor-lookup-web", "https://factor-lookup-web.pages.dev/", ROOT / "factor-lookup-web/src/data/citations.json", "s_citations.json", "list"),
     ("S", "factor-lookup-web", "https://factor-lookup-web.pages.dev/", ROOT / "factor-lookup-web/src/data/factors_113.json", "s_factors_113.json", "factors_113"),
     ("S", "factor-lookup-web", "https://factor-lookup-web.pages.dev/", ROOT / "factor-lookup-web/src/data/lhv_114.json", "s_lhv_114.json", "key:items"),

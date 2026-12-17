@@ -519,6 +519,18 @@ export function createAppServer(options?: {
         return;
       }
 
+      if (method === 'GET' && urlPath === '/api/authority/equipment-catalog') {
+        sendJson(res, 200, defaultMoenvDataStore.equipmentLinks.getCatalog());
+        return;
+      }
+
+      if (method === 'GET' && urlPath === '/api/authority/equipment-materials') {
+        const parsedUrl = new URL(req.url ?? '/', 'http://localhost');
+        const code = (parsedUrl.searchParams.get('code') ?? '').trim();
+        sendJson(res, 200, defaultMoenvDataStore.equipmentLinks.getMaterialsForEquipment(code));
+        return;
+      }
+
       if (method === 'GET' && urlPath === '/api/authority/refrigerants') {
         const items = defaultMoenvDataStore.vendor.gwpList
           .filter((g) => g.entity_type === 'blend' || g.entity_type === 'substance')
